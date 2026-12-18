@@ -44,8 +44,8 @@ def main():
         c1, c2 = st.columns([1, 2])
         with c1: st.markdown("<div style='padding-top:8px;'> 形態</div>", unsafe_allow_html=True)
         with c2:
-            type_list = ["全種類", "パウチ", "BIB", "小袋", "スパウト", "ピロー"]
-            i_type = st.selectbox("形態", type_list, index=None, placeholder="選択してください", label_visibility="collapsed")
+            type_list = ["パウチ", "BIB", "小袋", "スパウト", "ピロー"]
+            i_type = st.multiselect("形態", type_list, default=[], placeholder="選択してください", label_visibility="collapsed")
 
         st.subheader("📝 2. 条件設定")
         # フォームに一意のKey（form_reset_key）を付与。クリア時にこれを加算して別フォームとして認識させる
@@ -78,7 +78,10 @@ def main():
             df_processed = process_product_data(df_raw)
             
             exclude_boxes = ["専用", "No,27", "HC21-3"]
-            type_mask = pd.Series(True, index=df_processed.index) if i_type == "全種類" else (df_processed["形態"] == i_type)
+            if i_type:
+                type_mask = df_processed["形態"].isin(i_type)
+            else:
+                type_mask = pd.Series(False, index=df_processed.index)
             df_base = df_processed[
                 type_mask & 
                 (df_processed["外箱"].notna()) &
@@ -171,7 +174,7 @@ def main():
                 st.subheader("📊 実績データ一覧")
                 st.dataframe(df_display, use_container_width=True, height=500)
             else:
-                st.warning(f"「{i_type}」に該当するデータがありません。")
+                st.warning(f"「{', '.join(i_type) if i_type else '未選択'}」に該当するデータがありません。")
         except Exception as e:
             st.error(f"エラー: {e}")
     else:
@@ -179,4 +182,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
