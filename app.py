@@ -42,9 +42,9 @@ def main():
 
         st.subheader("🔍 1. 形態選択")
         c1, c2 = st.columns([1, 2])
-        with c1: st.markdown("<div style='padding-top:8px;'>　形態</div>", unsafe_allow_html=True)
+        with c1: st.markdown("<div style='padding-top:8px;'> 形態</div>", unsafe_allow_html=True)
         with c2:
-            type_list = ["パウチ", "BIB", "小袋", "スパウト", "ピロー"]
+            type_list = ["全種類", "パウチ", "BIB", "小袋", "スパウト", "ピロー"]
             i_type = st.selectbox("形態", type_list, index=None, placeholder="選択してください", label_visibility="collapsed")
 
         st.subheader("📝 2. 条件設定")
@@ -55,9 +55,9 @@ def main():
                 with c1: st.markdown(f"<div style='padding-top:8px;'>{label}</div>", unsafe_allow_html=True)
                 with c2: return st.text_input(label, value="", placeholder=placeholder_text, label_visibility="collapsed")
 
-            i_weight = input_row("　重量/個", "kg")
-            i_pcs = input_row("　入数", "個")
-            i_sg = input_row("　比重", "0.000")
+            i_weight = input_row(" 重量/個", "kg")
+            i_pcs = input_row(" 入数", "個")
+            i_sg = input_row(" 比重", "0.000")
             calc_submit = st.form_submit_button("グラフにプロット", use_container_width=True, type="primary")
 
         # プロットボタンの下に配置
@@ -78,8 +78,9 @@ def main():
             df_processed = process_product_data(df_raw)
             
             exclude_boxes = ["専用", "No,27", "HC21-3"]
+            type_mask = pd.Series(True, index=df_processed.index) if i_type == "全種類" else (df_processed["形態"] == i_type)
             df_base = df_processed[
-                (df_processed["形態"] == i_type) & 
+                type_mask & 
                 (df_processed["外箱"].notna()) &
                 (df_processed["外箱"].str.strip() != "") & 
                 (~df_processed["外箱"].isin(exclude_boxes))
@@ -178,3 +179,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
