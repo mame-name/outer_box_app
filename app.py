@@ -41,11 +41,8 @@ def main():
         plot_mode = st.radio("表示パターン", ["範囲で確認", "プロットで確認"], index=0)
 
         st.subheader("🔍 1. 形態選択")
-        c1, c2 = st.columns([1, 2])
-        with c1: st.markdown("<div style='padding-top:8px;'> 形態</div>", unsafe_allow_html=True)
-        with c2:
-            type_list = ["パウチ", "BIB", "小袋", "スパウト", "ピロー"]
-            i_type = st.multiselect("形態", type_list, default=[], placeholder="選択してください", label_visibility="collapsed")
+        type_list = ["パウチ", "BIB", "小袋", "スパウト", "ピロー"]
+        i_type = st.multiselect("形態", type_list, default=[], placeholder="選択してください")
 
         st.subheader("📝 2. 条件設定")
         # フォームに一意のKey（form_reset_key）を付与。クリア時にこれを加算して別フォームとして認識させる
@@ -182,5 +179,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
